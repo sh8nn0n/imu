@@ -18,19 +18,22 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "stdio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "stdio.h"
 /* USER CODE END Includes */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-  #define IMU_ADDR       (0x68 << 1)   // 7-bit addr shifted for HAL (example: MPU6050)
-  #define WHO_AM_I_REG   0x75
-  #define PWR_MGMT_1     0x6B
-  #define ACCEL_XOUT_H   0x3B
+	#define IMU_ADDR       (0x68 << 1)   // 7-bit addr shifted for HAL (example: MPU6050)
+	#define WHO_AM_I_REG   0x75
+	#define PWR_MGMT_1     0x6B
+	#define ACCEL_XOUT_H   0x3B
+	#define SMPLRT_DIV     0x19
+	#define CONFIG         0x1A
+	#define GYRO_CONFIG    0x1B
+	#define ACCEL_CONFIG   0x1C
 /* USER CODE END PD */
 
 /* Private variables ---------------------------------------------------------*/
@@ -111,13 +114,7 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   uint8_t who_am_i = 0;
-  /*HAL_StatusTypeDef status = IMU_ReadReg(WHO_AM_I_REG, &who_am_i, 1);
-
-  // MPU6050 should return 0x68
-  if (status == HAL_OK && who_am_i == 0x68)
-  {
-	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
-  }*/
+  HAL_StatusTypeDef status = IMU_ReadReg(WHO_AM_I_REG, &who_am_i, 1);
   printf("WHO_AM_I: 0x%02X\r\n", who_am_i);
   /* USER CODE END 2 */
 
