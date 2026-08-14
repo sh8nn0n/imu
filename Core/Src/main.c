@@ -18,17 +18,20 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "math.h"
+#include "stdio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
 /* USER CODE END Includes */
 
-/* Private macro -------------------------------------------------------------*/
-/* USER CODE BEGIN PM */
-
-/* USER CODE END PM */
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+  #define IMU_ADDR       (0x68 << 1)   // 7-bit addr shifted for HAL (example: MPU6050)
+  #define WHO_AM_I_REG   0x75
+  #define PWR_MGMT_1     0x6B
+  #define ACCEL_XOUT_H   0x3B
+/* USER CODE END PD */
 
 /* Private variables ---------------------------------------------------------*/
 I2C_HandleTypeDef hi2c1;
@@ -38,6 +41,28 @@ UART_HandleTypeDef huart2;
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
+
+
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN PTD */
+  HAL_StatusTypeDef IMU_ReadReg(uint8_t reg, uint8_t *data, uint16_t len)
+  {
+      return HAL_I2C_Mem_Read(&hi2c1, IMU_ADDR, reg, I2C_MEMADD_SIZE_8BIT,
+                               data, len, HAL_MAX_DELAY);
+  }
+
+  HAL_StatusTypeDef IMU_WriteReg(uint8_t reg, uint8_t value)
+  {
+      return HAL_I2C_Mem_Write(&hi2c1, IMU_ADDR, reg, I2C_MEMADD_SIZE_8BIT,
+                                &value, 1, HAL_MAX_DELAY);
+  }
+
+
+/* USER CODE END PTD */
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+
+/* USER CODE END PM */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
@@ -84,38 +109,16 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_USART2_UART_Init();
-
-  /* Private define ------------------------------------------------------------*/
-  /* USER CODE BEGIN PD */
-  #define IMU_ADDR       (0x68 << 1)   // 7-bit addr shifted for HAL (example: MPU6050)
-  #define WHO_AM_I_REG   0x75
-  #define PWR_MGMT_1     0x6B
-  #define ACCEL_XOUT_H   0x3B
-  /* USER CODE END PD */
-
-  /* Private typedef -----------------------------------------------------------*/
-  /* USER CODE BEGIN PTD */
-  HAL_StatusTypeDef IMU_ReadReg(uint8_t reg, uint8_t *data, uint16_t len)
-  {
-      return HAL_I2C_Mem_Read(&hi2c1, IMU_ADDR, reg, I2C_MEMADD_SIZE_8BIT,
-                               data, len, HAL_MAX_DELAY);
-  }
-
-  HAL_StatusTypeDef IMU_WriteReg(uint8_t reg, uint8_t value)
-  {
-      return HAL_I2C_Mem_Write(&hi2c1, IMU_ADDR, reg, I2C_MEMADD_SIZE_8BIT,
-                                &value, 1, HAL_MAX_DELAY);
-  }
-  /* USER CODE END PTD */
   /* USER CODE BEGIN 2 */
   uint8_t who_am_i = 0;
-  HAL_StatusTypeDef status = IMU_ReadReg(WHO_AM_I_REG, &who_am_i, 1);
+  /*HAL_StatusTypeDef status = IMU_ReadReg(WHO_AM_I_REG, &who_am_i, 1);
 
   // MPU6050 should return 0x68
   if (status == HAL_OK && who_am_i == 0x68)
   {
 	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
-  }
+  }*/
+  printf("WHO_AM_I: 0x%02X\r\n", who_am_i);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -234,7 +237,7 @@ static void MX_USART2_UART_Init(void)
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
   huart2.Init.BaudRate = 115200;
-  huart2.Init.WordLength = UART_WORDLENGTH_7B;
+  huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
   huart2.Init.Mode = UART_MODE_TX_RX;
@@ -299,6 +302,12 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
+//make sure the printf goes through uart2
+int _write(int file, uint8_t *ptr, int len)
+{
+    HAL_UART_Transmit(&huart2, ptr, len, HAL_MAX_DELAY);
+    return len;
+}
 /* USER CODE END 4 */
 
 /**
